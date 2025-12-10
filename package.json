@@ -1,0 +1,133 @@
+{
+  "name": "ipos-data",
+  "version": "0.1.0",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "create-admin": "tsx --env-file=.env src/scripts/create-admin.ts",
+    "keep-alive": "tsx src/scripts/keep-alive.ts",
+    "postinstall": "prisma generate",
+    "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:3000 && electron .\"",
+    "electron:build": "npm run build && electron-builder",
+    "electron:build:win": "npm run build && electron-builder --win",
+    "electron:build:mac": "npm run build && electron-builder --mac",
+    "electron:build:linux": "npm run build && electron-builder --linux",
+    "electron:pack": "npm run build && electron-builder --dir",
+    "electron:pack:mac": "npm run build && electron-builder --dir --mac",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:generate": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.18.0",
+    "@radix-ui/react-label": "^2.1.7",
+    "@types/node": "24.9.1",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "autoprefixer": "10.4.21",
+    "bcryptjs": "^3.0.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dotenv": "^17.2.3",
+    "eslint": "9.38.0",
+    "eslint-config-next": "16.0.0",
+    "lucide-react": "^0.548.0",
+    "next": "16.0.0",
+    "pdf-lib": "^1.17.1",
+    "postcss": "8.5.6",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.3.1",
+    "typescript": "5.9.3",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/xlsx": "^0.0.36",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "prisma": "^6.18.0",
+    "tailwindcss": "^3.4.18",
+    "tsx": "^4.20.6",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.ipos.data",
+    "productName": "IPOS Data",
+    "directories": {
+      "output": "dist"
+    },
+    "afterPack": "./scripts/copy-static-files.js",
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "extraFiles": [
+      {
+        "from": ".next/standalone",
+        "to": "resources/app.asar.unpacked/.next/standalone",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "node_modules/.prisma",
+        "to": "resources/app.asar.unpacked/.next/standalone/node_modules/.prisma",
+        "filter": ["**/*"]
+      }
+    ],
+    "asar": false,
+    "win": {
+      "target": "nsis",
+      "icon": "public/icon.ico",
+      "sign": false,
+      "signingHashAlgorithms": []
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "category": "public.app-category.utility",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "contents": [
+        {
+          "x": 410,
+          "y": 150,
+          "type": "link",
+          "path": "/Applications"
+        },
+        {
+          "x": 130,
+          "y": 150,
+          "type": "file"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "background": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "forceCodeSigning": false
+  }
+}
